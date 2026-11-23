@@ -205,10 +205,13 @@ export function estimatedExpenses(
   ];
 }
 
-// Parte do contrato que pode quitar o lote.
+// Parte do contrato que o lote pode representar sem laudo: o banco presume que o terreno vale de 20% a 30% do imóvel.
+// Fora dessa margem, contrata perito.
 export const LIMITE_LOTE_CONTRATO = 0.3;
 // Parte do lote e da obra que a Caixa financia.
 const PERCENTUAL_FINANCIADO_PARTE = 0.8;
+// Parte do contrato que o banco pode quitar do lote: 80% de um lote de até 30% do imóvel (24%).
+export const LIMITE_QUITACAO_LOTE = LIMITE_LOTE_CONTRATO * PERCENTUAL_FINANCIADO_PARTE;
 
 // IR sobre ganho de capital de pessoa física, por faixas (Lei 13.259/2016): 15% até R$ 5 milhões,
 // 17,5% até R$ 10 milhões, 20% até R$ 30 milhões e 22,5% acima.
@@ -283,8 +286,8 @@ function calcular(input: SimulationInput) {
   // Moradia Própria, 4.2.3.1 e 8.5.2.4). É o melhor uso: o banco paga menos lote, a dívida começa menor e os
   // juros de obra caem; o dinheiro do banco que sobra vai para a obra. O FGTS que sobra é liberado nas medições.
   const fgtsNoLote = Math.min(fgtsNaEntrada, saldoDevedor);
-  // O banco quita o restante do saldo do lote até 30% do valor do contrato (aceito sem laudo do lote).
-  const limiteFinanciavelLote = valorOperacao * LIMITE_LOTE_CONTRATO;
+  // O banco quita o restante do saldo do lote até 80% de um lote de 30% do contrato, ou seja, 24% (aceito sem laudo do lote).
+  const limiteFinanciavelLote = valorOperacao * LIMITE_QUITACAO_LOTE;
   const quitacaoLote = Math.min(credito, saldoDevedor - fgtsNoLote, limiteFinanciavelLote);
   const saldoLoteNaoCoberto = Math.max(saldoDevedor - fgtsNoLote - quitacaoLote, 0);
   const orcamentoObraContrato = Math.max(valorOperacao - input.terreno, 0);

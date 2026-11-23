@@ -34,22 +34,22 @@ describe("projeção financeira", () => {
     expect(result.agioNaEntrada).toBe(10000);
     expect(result.fgtsNaEntrada).toBe(20000);
     expect(result.dinheiroEntrada).toBe(70000);
-    // O FGTS paga R$ 20 mil do lote na assinatura; o banco quita R$ 150 mil (30% de R$ 500 mil) e R$ 20 mil saem da entrada em dinheiro.
+    // O FGTS paga R$ 20 mil do lote na assinatura; o banco quita R$ 120 mil (24% de R$ 500 mil: 80% de um lote de 30%) e R$ 50 mil saem da entrada em dinheiro.
     expect(result.fgtsNoLote).toBe(20000);
-    expect(result.limiteFinanciavelLote).toBe(150000);
-    expect(result.quitacaoLote).toBe(150000);
-    expect(result.saldoLoteNaoCoberto).toBe(20000);
+    expect(result.limiteFinanciavelLote).toBe(120000);
+    expect(result.quitacaoLote).toBe(120000);
+    expect(result.saldoLoteNaoCoberto).toBe(50000);
     expect(result.complementoLote).toBe(0);
     expect(result.recursosUtilizaveis).toBe(300000);
     expect(result.desembolsoAssinatura).toBe(70000);
   });
 
   it("FGTS paga o lote antes do banco: dívida menor na assinatura e menos juros de obra", () => {
-    const sem = calculate({ ...input, objetivo: "morar", lucro: 0, saldoDevedor: 150000, fgtsUtilizado: 0 });
-    const com = calculate({ ...input, objetivo: "morar", lucro: 0, saldoDevedor: 150000, fgtsUtilizado: 30000 });
-    expect(com.fgtsNoLote).toBe(30000);
-    expect(com.quitacaoLote).toBe(sem.quitacaoLote - 30000);
-    expect(com.financiamentoConstrucao).toBe(sem.financiamentoConstrucao + 30000);
+    const sem = calculate({ ...input, objetivo: "morar", lucro: 0, saldoDevedor: 120000, fgtsUtilizado: 0 });
+    const com = calculate({ ...input, objetivo: "morar", lucro: 0, saldoDevedor: 120000, fgtsUtilizado: 20000 });
+    expect(com.fgtsNoLote).toBe(20000);
+    expect(com.quitacaoLote).toBe(sem.quitacaoLote - 20000);
+    expect(com.financiamentoConstrucao).toBe(sem.financiamentoConstrucao + 20000);
     expect(com.recursosUtilizaveis).toBeCloseTo(sem.recursosUtilizaveis, 6);
     expect(com.jurosObra).toBeLessThan(sem.jurosObra);
   });
@@ -217,7 +217,7 @@ describe("projeção financeira", () => {
     expect(result.irVenda).toBeCloseTo(ganho * result.fatorReducao * 0.15);
   });
   it("na venda, a entrada em dinheiro é só comprovação, salvo se a agência exigir depósito", () => {
-    const compra = { ...input, origemTerreno: "compra" as const, precoVenda: 560000 };
+    const compra = { ...input, origemTerreno: "compra" as const, terreno: 150000, precoVenda: 560000 };
     const comprova = calculate(compra);
     expect(comprova.dinheiroEntrada).toBe(100000);
     expect(comprova.aportesInvestidor.some((f) => f.rotulo.startsWith("Entrada"))).toBe(false);
@@ -286,13 +286,13 @@ describe("projeção financeira", () => {
   });
 
   it("aquisição de terreno e construção: o que já foi pago é ágio e capital; o construtor vendedor recebe o pagamento do lote", () => {
-    // Lote de R$ 200 mil com R$ 50 mil já pagos ao construtor: banco paga R$ 150 mil (limite de 30% de R$ 500 mil).
-    const atc = calculate({ ...input, origemTerreno: "construtor", terreno: 200000, saldoDevedor: 150000 });
-    expect(atc.agioLote).toBe(50000);
-    expect(atc.agioNaEntrada).toBe(50000);
-    expect(atc.patrimonioTerreno).toBe(50000);
-    expect(atc.quitacaoLote).toBe(150000);
-    expect(atc.recebimentoConstrutorLote).toBe(150000);
+    // Lote de R$ 150 mil (30% do contrato) com R$ 30 mil já pagos ao construtor: o saldo de R$ 120 mil é 80% do lote e o banco quita tudo.
+    const atc = calculate({ ...input, origemTerreno: "construtor", terreno: 150000, saldoDevedor: 120000 });
+    expect(atc.agioLote).toBe(30000);
+    expect(atc.agioNaEntrada).toBe(30000);
+    expect(atc.patrimonioTerreno).toBe(30000);
+    expect(atc.quitacaoLote).toBe(120000);
+    expect(atc.recebimentoConstrutorLote).toBe(120000);
     // Construção em terreno próprio: lote quitado inteiro como ágio, sem pagamento ao vendedor.
     const ctp = calculate({ ...input, terreno: 200000, saldoDevedor: 0 });
     expect(ctp.agioLote).toBe(200000);
@@ -336,15 +336,28 @@ describe("projeção financeira", () => {
   });
 
   it("sugere redistribuir lote e obra no contrato só quando o saldo passa de 80% do lote", () => {
-    const acima = calculate({ ...input, terreno: 150000, saldoDevedor: 135000 });
-    expect(acima.quitacaoLote).toBe(135000);
+    // Lote de R$ 120 mil (24% do contrato) com saldo de R$ 108 mil (90%): o lote vai ao papel como R$ 135 mil (27%, dentro da margem de 30%).
+    const acima = calculate({ ...input, terreno: 120000, saldoDevedor: 108000 });
+    expect(acima.quitacaoLote).toBe(108000);
     expect(acima.redistribuicaoContrato).toBe(true);
-    expect(acima.loteContrato).toBeCloseTo(135000 / 0.8);
-    expect(acima.obraContrato).toBeCloseTo(500000 - 135000 / 0.8);
+    expect(acima.loteContrato).toBeCloseTo(108000 / 0.8);
+    expect(acima.obraContrato).toBeCloseTo(500000 - 108000 / 0.8);
     const dentro = calculate({ ...input, terreno: 150000, saldoDevedor: 100000 });
     expect(dentro.redistribuicaoContrato).toBe(false);
     expect(dentro.loteContrato).toBe(150000);
     expect(dentro.obraContrato).toBe(350000);
+  });
+
+  it("limita a quitação do lote a 24% do contrato (80% de um lote de até 30%), sem laudo", () => {
+    // Lote de R$ 200 mil (40% do contrato) fica fora da margem de 20% a 30%: o banco chamaria perito; sem laudo, quita no máximo 24%.
+    const fora = calculate({ ...input, terreno: 200000, saldoDevedor: 150000 });
+    expect(fora.limiteFinanciavelLote).toBe(120000);
+    expect(fora.quitacaoLote).toBe(120000);
+    expect(fora.saldoLoteNaoCoberto).toBe(30000);
+    // Saldo de até 80% do lote, dentro do teto: o banco quita 100% do saldo.
+    const dentro = calculate({ ...input, terreno: 150000, saldoDevedor: 100000 });
+    expect(dentro.quitacaoLote).toBe(100000);
+    expect(dentro.saldoLoteNaoCoberto).toBe(0);
   });
 
   it("estima a primeira prestação depois da obra sobre a dívida inteira, sem TR", () => {

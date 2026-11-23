@@ -19,6 +19,12 @@ type ResultadoProposta = {
   lucroDesejado?: number;
   remuneracaoResponsavel?: number;
   remuneracaoDetalhe?: { margem: number; administracao: number; projetos: number; honorarios: number };
+  credito?: number;
+  valorOperacao?: number;
+  saldoDevedor?: number;
+  agioLote?: number;
+  fgtsNoLote?: number;
+  saldoLoteNaoCoberto?: number;
   quitacaoLote?: number;
   financiamentoConstrucao?: number;
   fgtsNaEntrada?: number;
@@ -76,6 +82,28 @@ export function montarProposta(item: Tables<"simulacoes">): PropostaData | null 
   const primeiraEtapa = r.primeiraEtapa ?? r.capitalGiro ?? 0;
   const entradaNaObra = r.dinheiroEntradaNaObra ?? 0;
   const entradaNaPrimeiraEtapa = temEtapa ? Math.max(primeiraEtapa - (r.capitalGiro ?? 0), 0) : 0;
+
+  // Contrato com a construtora: obra, extras, projetos e honorários. O cliente paga com as medições do banco e com a entrada.
+  const contratoConstrutora = (r.custoConstrucao ?? 0) + r.extrasTotal + remuneracao + despesasConstrutor;
+  const quitacaoLote = r.quitacaoLote ?? 0;
+  const agioNaEntrada = r.agioNaEntrada ?? 0;
+  const fgtsNaEntrada = r.fgtsNaEntrada ?? 0;
+  const fgtsNoLote = r.fgtsNoLote ?? 0;
+  const dinheiroEntrada = r.dinheiroEntrada ?? 0;
+  const aporteArea = r.aporteParaAreaPlanejada ?? 0;
+  // Registros antigos não guardam o crédito nem o valor do contrato: reconstrói pela soma das partes.
+  const credito = r.credito ?? quitacaoLote + r.financiamentoConstrucao;
+  const valorImovel = r.valorOperacao ?? credito + agioNaEntrada + fgtsNaEntrada + dinheiroEntrada;
+  const saldoDevedor = r.saldoDevedor ?? quitacaoLote + fgtsNoLote;
+  const saldoLoteNaoCoberto = r.saldoLoteNaoCoberto ?? Math.max(saldoDevedor - fgtsNoLote - quitacaoLote, 0);
+  // A entrada em dinheiro paga primeiro o saldo do lote que o banco não cobre; só o resto vai para a obra, junto com o FGTS das medições.
+  const entradaObra = Math.max(fgtsNaEntrada - fgtsNoLote, 0) + Math.max(dinheiroEntrada - saldoLoteNaoCoberto, 0);
+  const entradaParaConstrutora = Math.min(entradaObra + aporteArea, contratoConstrutora);
+  const documentos = despesas.reduce((sum, x) => sum + x.valor, 0) - despesasConstrutor;
+  const assinaturaTotal = temEtapa ? r.pagamentoAssinatura ?? 0 : r.desembolsoAssinatura ?? 0;
+  // Na linha do tempo, o que se paga na assinatura se divide por destino: lote, entrada (só nos registros antigos) e despesas.
+  const assinaturaTerreno = temEtapa ? saldoLoteNaoCoberto : r.complementoLote ?? 0;
+  const assinaturaConstrutora = temEtapa ? 0 : dinheiroEntrada;
   return {
     nome: item.nome,
     areaMin,
@@ -90,17 +118,35 @@ export function montarProposta(item: Tables<"simulacoes">): PropostaData | null 
       terreno: item.terreno_valor,
       construcao: (r.custoConstrucao ?? 0) + r.extrasTotal + remuneracao - totalServicos + despesasConstrutor,
       servicos,
-      documentos: despesas.reduce((sum, x) => sum + x.valor, 0) - despesasConstrutor,
+      documentos,
       taxasObra,
       juros: r.jurosObra ?? 0,
     },
-    // A verba do banco que sobra não é liberada: o banco entra só com o que a obra usa.
-    pagamento: {
-      banco: (r.quitacaoLote ?? 0) + r.financiamentoConstrucao - sobra,
-      fgts: r.fgtsNaEntrada ?? 0,
-      terreno: r.agioNaEntrada ?? 0,
-      bolso: r.desembolsoProprio,
+    // Como o cliente paga a construtora: a entrada vem primeiro e as medições do banco cobrem o resto do contrato.
+    contrato: {
+      medicoesBanco: Math.max(contratoConstrutora - entradaParaConstrutora, 0),
+      entrada: Math.min(entradaObra, entradaParaConstrutora),
+      aporte: Math.max(entradaParaConstrutora - entradaObra, 0),
     },
+    // Terreno: o banco ajuda a pagar o saldo devedor; o que já foi pago ao vendedor conta como entrada.
+    lote: {
+      valor: item.terreno_valor,
+      saldoDevedor,
+      banco: quitacaoLote,
+      fgts: fgtsNoLote,
+      bolso: saldoLoteNaoCoberto,
+      jaPago: r.agioLote ?? Math.max(item.terreno_valor - saldoDevedor, 0),
+      percentualDoImovel: valorImovel > 0 ? (item.terreno_valor / valorImovel) * 100 : 0,
+    },
+    // Valor do imóvel como no contrato com o banco: financiado + entrada (terreno já pago, FGTS e dinheiro).
+    imovel: {
+      valor: valorImovel,
+      financiado: credito,
+      entradaTerreno: agioNaEntrada,
+      entradaFgts: fgtsNaEntrada,
+      entradaDinheiro: dinheiroEntrada,
+    },
+    pagamento: { bolso: r.desembolsoProprio },
     // O que sai do bolso, por destino: a entrada em dinheiro vai para a obra (faz parte do valor do imóvel);
     // taxas e documentos vêm por fora, como os juros da obra e o acréscimo para a área planejada.
     bolsoDetalhe: {
@@ -113,7 +159,12 @@ export function montarProposta(item: Tables<"simulacoes">): PropostaData | null 
     folgaBanco: sobra,
     aporteArea: r.aporteParaAreaPlanejada ?? 0,
     antesContrato: r.desembolsoAntesContrato ?? 0,
-    assinatura: temEtapa ? r.pagamentoAssinatura ?? 0 : r.desembolsoAssinatura ?? 0,
+    assinatura: assinaturaTotal,
+    partesTempo: {
+      assinaturaTerreno,
+      assinaturaConstrutora,
+      assinaturaDespesas: Math.max(assinaturaTotal - assinaturaTerreno - assinaturaConstrutora, 0),
+    },
     caixaInicio: r.capitalGiro ?? 0,
     entradaComprovar: temEtapa ? r.dinheiroEntrada ?? 0 : 0,
     primeiraEtapa,

@@ -171,7 +171,7 @@ function PreAnalise() {
                 )}
                 <p className="text-muted-foreground">{r.faixa.observacao}</p>
                 {r.terrenoMaiorQueImovel && <p className="text-destructive">O terreno vale mais do que o imóvel possível: não sobra verba para a obra.</p>}
-                {r.loteAcimaDoLimiteBanco && <p className="text-secondary">O banco quita o lote comprado até 30% do contrato; o que passar disso sai da entrada.</p>}
+                {r.loteAcimaDoLimiteBanco && <p className="text-secondary">O banco quita o lote comprado até 24% do contrato (80% de um lote de até 30%); o que passar disso sai da entrada.</p>}
                 {rendaInformal > 0 && <p className="text-muted-foreground">A renda informal depende de comprovação; sem ela o valor cai.</p>}
                 {r.fgtsNoLote > 0 && <p className="text-muted-foreground">O FGTS paga o lote ao vendedor na assinatura: o banco quita menos lote, a dívida começa menor e os juros durante a obra caem.{r.fgtsNaEntrada > r.fgtsNoLote && " O FGTS que sobra é liberado junto com as medições da obra."}</p>}
                 {fgts > 0 && <p className="text-muted-foreground">FGTS só para o imóvel residencial do titular, na cidade onde mora ou trabalha, sem outro imóvel lá e sem financiamento ativo no SFH, com 3 anos de trabalho com FGTS somados. Depois da obra ele ainda pode amortizar a dívida a cada 2 anos ou pagar até 80% de 12 prestações.</p>}

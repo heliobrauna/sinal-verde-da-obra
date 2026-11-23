@@ -1,4 +1,4 @@
-import { annualToMonthlyRate, LIMITE_LOTE_CONTRATO, monthlyToAnnualRate, type SistemaAmortizacao } from "./finance";
+import { annualToMonthlyRate, LIMITE_QUITACAO_LOTE, monthlyToAnnualRate, type SistemaAmortizacao } from "./finance";
 
 // Pré-análise pela renda: quanto o cliente consegue financiar antes de abrir o simulador da Caixa.
 // Tudo aqui é estimativa de planejamento; a aprovação depende da análise de crédito do banco.
@@ -123,9 +123,9 @@ export function preAnalise(input: PreAnaliseInput) {
   const dinheiroNaEntrada = Math.min(dinheiro, entrada - agioNaEntrada - fgtsNaEntrada);
   const faltaEntrada = Math.max(entrada - agioNaEntrada - fgtsNaEntrada - dinheiroNaEntrada, 0);
   // O FGTS paga primeiro o saldo do lote ao vendedor na assinatura (menos dívida desde o início, menos juros de obra);
-  // o banco quita o restante até 30% do contrato e o FGTS que sobra é liberado nas medições da obra.
+  // o banco quita o restante até 24% do contrato (80% de um lote de até 30%) e o FGTS que sobra é liberado nas medições da obra.
   const fgtsNoLote = Math.min(fgtsNaEntrada, saldoLote);
-  const loteBanco = Math.min(saldoLote - fgtsNoLote, valorImovel * LIMITE_LOTE_CONTRATO, financiamento);
+  const loteBanco = Math.min(saldoLote - fgtsNoLote, valorImovel * LIMITE_QUITACAO_LOTE, financiamento);
   // Com a entrada de hoje (20% do imóvel), o imóvel possível é 5 vezes os recursos, sem passar do limite da renda.
   const imovelComEntradaAtual = faltaEntrada > 0 ? Math.min(valorImovel, recursosEntrada / (1 - COTA_FINANCIAMENTO)) : valorImovel;
   const financiamentoComEntradaAtual = financiarImovel(imovelComEntradaAtual);
@@ -144,7 +144,7 @@ export function preAnalise(input: PreAnaliseInput) {
     terrenoNaOperacao: saldoLote,
     prestacao, verbaObra, area,
     terrenoMaiorQueImovel: terreno > valorImovel,
-    // O banco quita o saldo do lote até 30% do contrato; o restante precisa sair da entrada.
-    loteAcimaDoLimiteBanco: saldoLote - fgtsNoLote > valorImovel * LIMITE_LOTE_CONTRATO,
+    // O banco quita o saldo do lote até 24% do contrato; o restante precisa sair da entrada.
+    loteAcimaDoLimiteBanco: saldoLote - fgtsNoLote > valorImovel * LIMITE_QUITACAO_LOTE,
   };
 }
