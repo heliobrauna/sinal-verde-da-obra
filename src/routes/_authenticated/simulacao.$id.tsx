@@ -6,6 +6,7 @@ import { PropostaCliente } from "@/components/app/PropostaCliente";
 import { DESPESAS_DO_CONSTRUTOR, montarProposta } from "@/lib/proposta";
 import { montarRelatorioInvestidor } from "@/lib/relatorio-investidor";
 import { RelatorioInvestidor } from "@/components/app/RelatorioInvestidor";
+import { ContratoAba } from "@/components/app/ContratoAba";
 import { gerarLinkProposta } from "@/lib/proposta.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -130,8 +131,8 @@ const hasValue = (value: number | undefined): value is number => value !== undef
 const m2 = (value: number) => `${NUMBER.format(value)} m²`;
 
 export const Route = createFileRoute("/_authenticated/simulacao/$id")({
-  validateSearch: (search: Record<string, unknown>): { visao?: "cliente" | "investidor" } =>
-    search["visao"] === "cliente" ? { visao: "cliente" } : search["visao"] === "investidor" ? { visao: "investidor" } : {},
+  validateSearch: (search: Record<string, unknown>): { visao?: "cliente" | "investidor" | "contrato" } =>
+    search["visao"] === "cliente" ? { visao: "cliente" } : search["visao"] === "investidor" ? { visao: "investidor" } : search["visao"] === "contrato" ? { visao: "contrato" } : {},
   head: () => ({
     meta: [
       { title: "Resultado | Sinal Verde da Obra" },
@@ -307,7 +308,10 @@ function Result() {
   const verCliente = !vender && visao === "cliente";
   const dadosInvestidor = vender ? montarRelatorioInvestidor(item) : null;
   const verInvestidor = vender && visao === "investidor";
+  // Contrato: para morar (cliente) e para vender com investidor; sem investidor o construtor financia em seu nome.
+  const verContrato = (!vender || investidor) && visao === "contrato";
   const verRelatorio = verCliente || verInvestidor;
+  const abaClasse = (ativa: boolean) => `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${ativa ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`;
   const abaRelatorio = vender ? { visao: "investidor" as const, rotulo: "Relatório do investidor" } : { visao: "cliente" as const, rotulo: "Proposta ao cliente" };
 
   return (
@@ -347,11 +351,16 @@ function Result() {
       </div>
       {(!vender || investidor) && (
         <div className="mt-5 inline-flex rounded-lg border p-1 print:hidden" role="tablist" aria-label="Visão do resultado">
-          <Link to="/simulacao/$id" params={{ id }} search={{}} role="tab" aria-selected={!verRelatorio} className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${verRelatorio ? "text-muted-foreground hover:bg-muted hover:text-foreground" : "bg-primary text-primary-foreground"}`}>Visão do construtor</Link>
-          <Link to="/simulacao/$id" params={{ id }} search={{ visao: abaRelatorio.visao }} role="tab" aria-selected={verRelatorio} className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${verRelatorio ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{abaRelatorio.rotulo}</Link>
+          <Link to="/simulacao/$id" params={{ id }} search={{}} role="tab" aria-selected={!verRelatorio && !verContrato} className={abaClasse(!verRelatorio && !verContrato)}>Visão do construtor</Link>
+          <Link to="/simulacao/$id" params={{ id }} search={{ visao: abaRelatorio.visao }} role="tab" aria-selected={verRelatorio} className={abaClasse(verRelatorio)}>{abaRelatorio.rotulo}</Link>
+          <Link to="/simulacao/$id" params={{ id }} search={{ visao: "contrato" }} role="tab" aria-selected={verContrato} className={abaClasse(verContrato)}>Contrato</Link>
         </div>
       )}
-      {verInvestidor ? (
+      {verContrato ? (
+        <div className="mt-6">
+          <ContratoAba item={item} onSalvo={setItem} />
+        </div>
+      ) : verInvestidor ? (
         <div className="mt-6">
           {dadosInvestidor && <LinkParaCliente id={id} nome={item.nome} investidor />}
           {dadosInvestidor ? <RelatorioInvestidor data={dadosInvestidor} /> : <p className="rounded-lg border p-5 text-sm text-muted-foreground">Esta simulação foi salva com uma versão anterior do cálculo. Abra em <strong>Editar</strong>, informe o preço de venda esperado e salve de novo para gerar o relatório do investidor.</p>}

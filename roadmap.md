@@ -59,6 +59,7 @@
 - [x] Prestação como no simulador da Caixa (PRICE ou SAC, prazo em meses, TR só na fase de obra)
 - [x] Pré-análise pela renda: quanto o cliente consegue financiar antes do simulador da Caixa
 - [ ] Subsídio das faixas 1 e 2 na pré-análise
+- [x] Contrato de construção (empreitada global ou administração) preenchido com a simulação
 - [ ] Acompanhamento da obra depois do contrato: medição × liberação × caixa
 - [x] Venda: preço sugerido pelos custos + retorno mínimo do investidor + lucro desejado do construtor, com conferência pelo m² da região
 - [x] Lucro desejado único: para morar sai da verba; para vender vem do preço e é dividido com o investidor
