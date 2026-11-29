@@ -22,6 +22,7 @@ import { Route as PropostaTokenRouteImport } from './routes/proposta.$token'
 import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
 import { Route as AuthenticatedSimulacaoIdRouteImport } from './routes/_authenticated/simulacao.$id'
 import { Route as AuthenticatedSimulacaoNovaRouteImport } from './routes/_authenticated/simulacao.nova'
+import { Route as ApiPublicHotmartWebhookRouteImport } from './routes/api/public/hotmart-webhook'
 import { Route as AuthenticatedAdminAdminBonusRouteImport } from './routes/_authenticated/_admin/admin.bonus'
 import { Route as AuthenticatedAdminAdminCubRouteImport } from './routes/_authenticated/_admin/admin.cub'
 import { Route as AuthenticatedAdminAdminUsuariosRouteImport } from './routes/_authenticated/_admin/admin.usuarios'
@@ -92,6 +93,11 @@ const AuthenticatedSimulacaoNovaRoute =
     path: '/simulacao/nova',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicHotmartWebhookRoute = ApiPublicHotmartWebhookRouteImport.update({
+  id: '/api/public/hotmart-webhook',
+  path: '/api/public/hotmart-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminAdminBonusRoute =
   AuthenticatedAdminAdminBonusRouteImport.update({
     id: '/bonus',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminAdminRouteWithChildren
   '/simulacao/$id': typeof AuthenticatedSimulacaoIdRoute
   '/simulacao/nova': typeof AuthenticatedSimulacaoNovaRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
   '/admin/bonus': typeof AuthenticatedAdminAdminBonusRoute
   '/admin/cub': typeof AuthenticatedAdminAdminCubRoute
   '/admin/usuarios': typeof AuthenticatedAdminAdminUsuariosRouteWithChildren
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminAdminRouteWithChildren
   '/simulacao/$id': typeof AuthenticatedSimulacaoIdRoute
   '/simulacao/nova': typeof AuthenticatedSimulacaoNovaRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
   '/admin/bonus': typeof AuthenticatedAdminAdminBonusRoute
   '/admin/cub': typeof AuthenticatedAdminAdminCubRoute
   '/admin/usuarios': typeof AuthenticatedAdminAdminUsuariosRouteWithChildren
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRouteWithChildren
   '/_authenticated/simulacao/$id': typeof AuthenticatedSimulacaoIdRoute
   '/_authenticated/simulacao/nova': typeof AuthenticatedSimulacaoNovaRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
   '/_authenticated/_admin/admin/bonus': typeof AuthenticatedAdminAdminBonusRoute
   '/_authenticated/_admin/admin/cub': typeof AuthenticatedAdminAdminCubRoute
   '/_authenticated/_admin/admin/usuarios': typeof AuthenticatedAdminAdminUsuariosRouteWithChildren
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/simulacao/$id'
     | '/simulacao/nova'
+    | '/api/public/hotmart-webhook'
     | '/admin/bonus'
     | '/admin/cub'
     | '/admin/usuarios'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/simulacao/$id'
     | '/simulacao/nova'
+    | '/api/public/hotmart-webhook'
     | '/admin/bonus'
     | '/admin/cub'
     | '/admin/usuarios'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_admin/admin'
     | '/_authenticated/simulacao/$id'
     | '/_authenticated/simulacao/nova'
+    | '/api/public/hotmart-webhook'
     | '/_authenticated/_admin/admin/bonus'
     | '/_authenticated/_admin/admin/cub'
     | '/_authenticated/_admin/admin/usuarios'
@@ -233,6 +245,7 @@ export interface RootRouteChildren {
   CadastroRoute: typeof CadastroRoute
   LoginRoute: typeof LoginRoute
   PropostaTokenRoute: typeof PropostaTokenRoute
+  ApiPublicHotmartWebhookRoute: typeof ApiPublicHotmartWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -327,6 +340,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/simulacao/nova'
       preLoaderRoute: typeof AuthenticatedSimulacaoNovaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/hotmart-webhook': {
+      id: '/api/public/hotmart-webhook'
+      path: '/api/public/hotmart-webhook'
+      fullPath: '/api/public/hotmart-webhook'
+      preLoaderRoute: typeof ApiPublicHotmartWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_admin/admin/bonus': {
       id: '/_authenticated/_admin/admin/bonus'
@@ -436,6 +456,7 @@ const rootRouteChildren: RootRouteChildren = {
   CadastroRoute: CadastroRoute,
   LoginRoute: LoginRoute,
   PropostaTokenRoute: PropostaTokenRoute,
+  ApiPublicHotmartWebhookRoute: ApiPublicHotmartWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

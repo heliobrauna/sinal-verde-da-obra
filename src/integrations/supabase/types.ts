@@ -74,6 +74,30 @@ export type Database = {
         }
         Relationships: []
       }
+      compradores: {
+        Row: {
+          email: string
+          liberado: boolean
+          transacao: string | null
+          ultimo_evento: string | null
+          updated_at: string
+        }
+        Insert: {
+          email: string
+          liberado: boolean
+          transacao?: string | null
+          ultimo_evento?: string | null
+          updated_at?: string
+        }
+        Update: {
+          email?: string
+          liberado?: boolean
+          transacao?: string | null
+          ultimo_evento?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           ativo: boolean

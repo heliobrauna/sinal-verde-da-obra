@@ -34,6 +34,12 @@ export const lerPropostaPublica = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: simulacao } = await supabaseAdmin.from("simulacoes").select("*").eq("id", validacao.id).maybeSingle();
     if (!simulacao) return { status: "indisponivel" as const };
+    // Quem perdeu o acesso (reembolso, por exemplo) também deixa de ter o link no ar.
+    const [{ data: dono }, { data: papeis }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("ativo").eq("id", simulacao.user_id).maybeSingle(),
+      supabaseAdmin.from("user_roles").select("role").eq("user_id", simulacao.user_id),
+    ]);
+    if (!dono?.ativo && !papeis?.some((x) => x.role === "admin")) return { status: "indisponivel" as const };
     const proposta = simulacao.objetivo === "vender" ? null : montarProposta(simulacao);
     const relatorio = simulacao.objetivo === "vender" ? montarRelatorioInvestidor(simulacao) : null;
     if (!proposta && !relatorio) return { status: "indisponivel" as const };
