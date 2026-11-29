@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Json } from "@/integrations/supabase/types";
 import { useServerFn } from "@tanstack/react-start";
 import { AppShell } from "@/components/app/AppShell";
 import { NumericInput } from "@/components/app/NumericInput";
@@ -378,6 +379,8 @@ function Wizard() {
   const tituloRef = useRef<HTMLHeadingElement>(null);
   const erroRef = useRef<HTMLParagraphElement>(null);
   const primeiraEtapa = useRef(true);
+  // Dados do contrato (aba Contrato) não são editados aqui: o resultado recalculado os preserva ao salvar.
+  const contratoSalvo = useRef<Json | undefined>(undefined);
   // Ao trocar de etapa, volta para o início do preenchimento; o foco vai ao título (sem abrir o teclado no celular).
   useEffect(() => {
     if (primeiraEtapa.current) { primeiraEtapa.current = false; return; }
@@ -472,6 +475,7 @@ function Wizard() {
       if (!active) return;
       if (error || !data) { mostrarErro("Simulação não encontrada ou sem permissão para editar."); setLoadingEdit(false); return; }
        const saved = data.resultado as unknown as Partial<ReturnType<typeof calculate>> & { projetos?: number; administracao?: number; honorarios?: number; expenseOverrides?: Record<string, number>; cubReferencia?: CubReference; primeiroImovelSfh?: boolean; corretagemLote?: number; custoAquisicaoLote?: number };
+      contratoSalvo.current = (data.resultado as { contrato?: Json } | null)?.contrato;
       setNome(data.nome); setTerreno(data.terreno_valor);
       setRenda(data.renda_declarada); setCredito(data.credito_aprovado);
       setEstado(data.estado); setPadrao(data.padrao_acabamento as "baixo" | "normal" | "alto");
@@ -700,7 +704,7 @@ function Wizard() {
     if (valorImovel < credito || Math.abs(liberacoes.reduce((sum, item) => sum + item.percentual, 0) - 100) > 0.01 || Math.abs(cronograma.reduce((sum, item) => sum + item.percentual, 0) - 100) > 0.01) {
       mostrarErro("Revise o valor do imóvel e os dois cronogramas: cada cronograma deve somar 100%."); return;
     }
-    const payloadResult = { ...result, modalidadeTerreno, saldoLote, vendedorConstrutor, precoM2Mercado, cubReferencia: cubRef, projetos, administracao, honorarios, expenseOverrides, primeiroImovelSfh, corretagemLote, custoAquisicaoLote };
+    const payloadResult = { ...result, modalidadeTerreno, saldoLote, vendedorConstrutor, precoM2Mercado, cubReferencia: cubRef, projetos, administracao, honorarios, expenseOverrides, primeiroImovelSfh, corretagemLote, custoAquisicaoLote, ...(contratoSalvo.current ? { contrato: contratoSalvo.current } : {}) };
     if (custoReal <= 0) { mostrarErro("Informe o custo real por m²."); setStep(2); return; }
     const payload = {
         nome,

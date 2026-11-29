@@ -37,6 +37,7 @@ describe("contrato de construção", () => {
     expect(c.retencaoValor).toBe(15000);
     expect(c.parcelas[1]!.banco).toBeCloseTo(240000 * 0.09, 6);
     expect(c.itensInclusos).toEqual(["Muro"]);
+    expect(c.padrao).toBe("Ouro");
     expect(c.despesasContratante).toEqual(["INSS da obra"]);
   });
 

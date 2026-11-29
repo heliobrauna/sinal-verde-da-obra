@@ -79,7 +79,7 @@ export function ContratoObra({ data }: { data: ContratoData }) {
 
         <Clausula numero={proxima()} titulo="Objeto">
           <p>
-            A CONTRATADA executará, {global ? "por empreitada global, com fornecimento de materiais e mão de obra" : "por administração, por conta e custo do CONTRATANTE"}, a construção de uma casa residencial com {NUMBER.format(data.area)} m² de área construída, padrão de acabamento {data.padrao}{itens}, conforme projeto aprovado pela Prefeitura e Memorial Descritivo (Anexo I), que integram este contrato.
+            A CONTRATADA executará, {global ? "por empreitada global, com fornecimento de materiais e mão de obra" : "por administração, por conta e custo do CONTRATANTE"}, a construção de um imóvel residencial com {NUMBER.format(data.area)} m² de área construída, padrão de acabamento {data.padrao}{itens}, conforme projeto aprovado pela Prefeitura e Memorial Descritivo (Anexo I), que integram este contrato.
           </p>
           {data.vender && (
             <p>
@@ -195,7 +195,7 @@ export function ContratoObra({ data }: { data: ContratoData }) {
         <section className="break-before-page space-y-3 border-t border-zinc-200 pt-6">
           <h2 className="text-sm font-bold uppercase tracking-wide">Anexo I · Memorial descritivo (resumo)</h2>
           <ul className="list-disc space-y-1 pl-6 text-sm text-zinc-700">
-            <li>Casa residencial com {NUMBER.format(data.area)} m² de área construída, padrão {data.padrao}.</li>
+            <li>Residência com {NUMBER.format(data.area)} m² de área construída, padrão de acabamento {data.padrao}.</li>
             {data.itensInclusos.length > 0 && <li>Itens inclusos: {data.itensInclusos.join(", ")}.</li>}
             <li>Especificação de materiais, acabamentos e instalações conforme projeto aprovado e memorial técnico entregue ao agente financeiro.</li>
           </ul>

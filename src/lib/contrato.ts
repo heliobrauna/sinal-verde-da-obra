@@ -85,6 +85,9 @@ export type ContratoData = {
 
 const centavos = (valor: number) => Math.round(valor * 100);
 
+// No contrato (dirigido ao cliente, não ao banco) o padrão de acabamento leva nomes de maior percepção de valor.
+export const PADRAO_CONTRATO: Record<string, string> = { baixo: "Prata", normal: "Ouro", alto: "Diamante" };
+
 // Pagamento adiantado de um mês: no início paga-se o 1º mês, em cada medição k o mês k + 1. A retenção sai
 // das últimas parcelas e é paga na última medição, com o habite-se e a averbação. Em centavos, somando o preço.
 export function parcelasAdiantadas(preco: number, percentuais: number[], retencaoPct: number) {
@@ -163,7 +166,7 @@ export function montarContrato(item: Tables<"simulacoes">, dados: DadosContrato,
     dados,
     construtor,
     uf: item.estado,
-    padrao: item.padrao_acabamento,
+    padrao: PADRAO_CONTRATO[item.padrao_acabamento] ?? item.padrao_acabamento,
     area: r.areaPlanejada ?? r.areaViavelMinima ?? 0,
     itensInclusos: ((item.custos_extras as unknown as { descricao?: string; valor?: number }[] | null) ?? [])
       .filter((x) => (x.valor ?? 0) > 0.005 && (x.descricao ?? "").trim())
