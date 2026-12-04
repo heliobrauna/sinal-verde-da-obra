@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { supabase } from '@/integrations/supabase/client'
 import { Brand } from '@/components/app/Brand'
 import { Button } from '@/components/ui/button'
+import { SUPORTE_WHATSAPP } from '@/lib/suporte'
 
 // Só entra quem está logado e tem acesso ativo (compra liberada na Hotmart) ou é admin.
 export const Route = createFileRoute('/_authenticated')({
@@ -45,6 +46,10 @@ function AcessoNaoLiberado({ email }: { email: string }) {
           <Button className="flex-1" onClick={() => window.location.reload()}>Conferir de novo</Button>
           <Button className="flex-1" variant="outline" onClick={() => void sair()}>Sair</Button>
         </div>
+        <p className="mt-6 text-sm text-muted-foreground">
+          Comprou com este e-mail e o acesso continua bloqueado?{' '}
+          <a className="font-medium text-primary underline underline-offset-4" href={SUPORTE_WHATSAPP} target="_blank" rel="noopener noreferrer">Fale com o suporte pelo WhatsApp</a>.
+        </p>
       </div>
     </main>
   )
