@@ -28,11 +28,12 @@ function iguaisSeguro(a: string, b: string) {
 const resposta = (texto: string, status = 200) => new Response(texto, { status });
 
 export async function receberAviso(request: Request) {
-  const segredo = process.env["HOTMART_HOTTOK"];
+  // Espaços e quebras de linha invisíveis entram fácil ao colar o código no Lovable.
+  const segredo = (process.env["HOTMART_HOTTOK"] ?? "").trim();
   const produtoEsperado = (process.env["HOTMART_PRODUTO_ID"] ?? "").trim();
   // Sem configuração, responde erro para a Hotmart mostrar a falha e tentar de novo.
   if (!segredo || !produtoEsperado) return resposta("Aviso não configurado", 500);
-  const recebido = request.headers.get("x-hotmart-hottok") ?? "";
+  const recebido = (request.headers.get("x-hotmart-hottok") ?? "").trim();
   if (!recebido || !iguaisSeguro(recebido, segredo)) return resposta("Unauthorized", 401);
 
   let corpo: unknown;
