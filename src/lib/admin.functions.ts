@@ -40,16 +40,18 @@ export const deleteUser = createServerFn({ method: 'POST' })
     return { ok: true }
   })
 
-// Painel de usuários. Perfil, papel e simulações vêm pelo login do admin (RLS libera para admin); compra na
-// Hotmart, histórico e dados do login (último acesso, WhatsApp, registro) só pelo servidor. Sem a chave do
-// servidor (ambiente local), devolve o que conseguiu e avisa em `parcial`.
+// Painel de usuários. Perfil e papel vêm pelo login do admin (RLS libera para admin); compra na Hotmart,
+// histórico, dados do login (último acesso, WhatsApp, registro) e a contagem de simulações só pelo servidor.
+// O admin não vê o conteúdo das simulações: só quantas existem e quando foram criadas ou alteradas.
+// Sem a chave do servidor (ambiente local), devolve o que conseguiu e avisa em `parcial`.
 type ContextoAdmin = { supabase: any; userId: string }
 
-async function dadosDoServidor(email?: string) {
+async function dadosDoServidor(email?: string, userId?: string) {
   const avisos: string[] = []
   let compradores: CompradorBase[] = []
   let eventos: EventoBase[] = []
   let logins: LoginBase[] = []
+  let simulacoes: SimulacaoBase[] = []
   try {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     let c = supabaseAdmin.from('compradores').select('email, liberado, transacao, ultimo_evento, updated_at')
@@ -62,6 +64,11 @@ async function dadosDoServidor(email?: string) {
     const re = await e
     if (re.error) avisos.push('histórico da Hotmart (aplique a migração eventos_hotmart)')
     else eventos = re.data
+    let sq = supabaseAdmin.from('simulacoes').select('id, user_id, created_at, updated_at').limit(20000)
+    if (userId) sq = sq.eq('user_id', userId)
+    const rs = await sq
+    if (rs.error) avisos.push('contagem de simulações')
+    else simulacoes = rs.data
     for (let page = 1; page <= 50; page++) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 })
       if (error) { avisos.push('dados do login'); break }
@@ -69,19 +76,18 @@ async function dadosDoServidor(email?: string) {
       if (data.users.length < 1000) break
     }
   } catch {
-    avisos.push('compras, histórico e dados do login (chave do servidor indisponível neste ambiente)')
+    avisos.push('compras, histórico, dados do login e simulações (chave do servidor indisponível neste ambiente)')
   }
-  return { compradores, eventos, logins, parcial: avisos.length ? `Sem ${avisos.join(', ')}.` : null }
+  return { compradores, eventos, logins, simulacoes, parcial: avisos.length ? `Sem ${avisos.join(', ')}.` : null }
 }
 
 async function dadosDoAdmin(context: ContextoAdmin, userId?: string) {
   let p = context.supabase.from('profiles').select('id, nome, email, ativo, created_at')
-  let s = context.supabase.from('simulacoes').select('id, user_id, nome, objetivo, estado, created_at, updated_at').order('updated_at', { ascending: false })
-  if (userId) { p = p.eq('id', userId); s = s.eq('user_id', userId) }
-  const [rp, rr, rs] = await Promise.all([p, context.supabase.from('user_roles').select('user_id, role'), s])
-  if (rp.error || rr.error || rs.error) throw new Error('Não foi possível ler os usuários.')
+  if (userId) p = p.eq('id', userId)
+  const [rp, rr] = await Promise.all([p, context.supabase.from('user_roles').select('user_id, role')])
+  if (rp.error || rr.error) throw new Error('Não foi possível ler os usuários.')
   const admins = new Set<string>((rr.data as { user_id: string; role: string }[]).filter((x) => x.role === 'admin').map((x) => x.user_id))
-  return { perfis: rp.data as PerfilBase[], admins, simulacoes: rs.data as (SimulacaoBase & { nome: string; objetivo: string; estado: string | null })[] }
+  return { perfis: rp.data as PerfilBase[], admins }
 }
 
 export const listarUsuarios = createServerFn({ method: 'GET' })
@@ -100,15 +106,14 @@ export const fichaUsuario = createServerFn({ method: 'GET' })
     const admin = await dadosDoAdmin(context, data.userId)
     const perfil = admin.perfis[0]
     if (!perfil) throw new Error('Usuário não encontrado.')
-    const servidor = await dadosDoServidor(perfil.email)
+    const servidor = await dadosDoServidor(perfil.email, perfil.id)
     const { usuarios } = montarUsuarios({ ...admin, ...servidor, logins: servidor.logins.filter((l) => l.id === perfil.id) })
     const usuario = usuarios[0]!
     const comprador = servidor.compradores[0] ?? null
     return {
       usuario,
       comprador: comprador ? { liberado: comprador.liberado, transacao: comprador.transacao, ultimoEvento: comprador.ultimo_evento, atualizadoEm: comprador.updated_at } : null,
-      linha: linhaDoTempo({ usuario, eventos: servidor.eventos, comprador, simulacoes: admin.simulacoes }),
-      simulacoes: admin.simulacoes.map((x) => ({ id: x.id, nome: x.nome, objetivo: x.objetivo, estado: x.estado, criadoEm: x.created_at, atualizadoEm: x.updated_at })),
+      linha: linhaDoTempo({ usuario, eventos: servidor.eventos, comprador, simulacoes: servidor.simulacoes }),
       parcial: servidor.parcial,
     }
   })

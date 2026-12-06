@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Calculator, CreditCard, Eye, UserRound } from "lucide-react";
+import { ArrowLeft, Calculator, CreditCard, UserRound } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { AvisoParcial, ContatoWhatsApp, dataCurta, dataHora, haQuanto, SeloSituacao } from "@/components/app/AdminUi";
 import { Button } from "@/components/ui/button";
@@ -117,14 +117,16 @@ function Ficha() {
                   <Linha rotulo="Cadastro">{dataCurta(u.criadoEm)}</Linha>
                   <Linha rotulo="E-mail confirmado">{u.emailConfirmadoEm ? dataCurta(u.emailConfirmadoEm) : dados.parcial ? "—" : "Ainda não"}</Linha>
                   <Linha rotulo="Último acesso">{u.ultimoAcesso ? `${dataHora(u.ultimoAcesso)} (${haQuanto(u.ultimoAcesso)})` : dados.parcial ? "—" : "Nunca entrou"}</Linha>
+                  <Linha rotulo="Simulações">{dados.parcial ? "—" : u.simulacoes ? `${u.simulacoes} · última alteração em ${dataCurta(u.ultimaSimulacao)}` : "Nenhuma"}</Linha>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+          <div className="mt-8 max-w-2xl">
             <section>
               <h2 className="text-xl font-semibold">Linha do tempo</h2>
+              <p className="mt-1 text-sm text-muted-foreground">O conteúdo das simulações é só do usuário: aqui aparecem apenas as datas.</p>
               <ol className="mt-4 space-y-0">
                 {dados.linha.map((m, i) => {
                   const Icone = ICONE[m.tipo];
@@ -147,34 +149,6 @@ function Ficha() {
               </ol>
             </section>
 
-            <section>
-              <h2 className="text-xl font-semibold">Simulações ({dados.simulacoes.length})</h2>
-              <div className="mt-4 grid gap-3">
-                {dados.simulacoes.length ? (
-                  dados.simulacoes.map((s) => (
-                    <Card key={s.id}>
-                      <CardContent className="flex items-center justify-between gap-3 p-4">
-                        <div className="min-w-0">
-                          <p className="truncate font-medium">{s.nome}</p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {s.objetivo === "vender" ? "Construir para vender" : "Construir para morar"}
-                            {s.estado ? ` · ${s.estado}` : ""} · alterada em {dataCurta(s.atualizadoEm)}
-                          </p>
-                        </div>
-                        <Button asChild size="sm" variant="outline">
-                          <Link to="/simulacao/$id" params={{ id: s.id }} search={{}}>
-                            <Eye />
-                            Ver
-                          </Link>
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))
-                ) : (
-                  <p className="text-sm text-muted-foreground">Este usuário ainda não criou simulações.</p>
-                )}
-              </div>
-            </section>
           </div>
         </>
       )}

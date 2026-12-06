@@ -48,7 +48,7 @@ describe("painel de usuários", () => {
       usuario: { criadoEm: "2026-11-01T10:00:00Z", emailConfirmadoEm: null, ultimoAcesso: "2026-11-05T10:00:00Z" },
       eventos: [],
       comprador: comprador("a@x.com", true, "PURCHASE_APPROVED"),
-      simulacoes: [{ nome: "Casa", created_at: "2026-11-03T10:00:00Z", updated_at: "2026-11-03T10:00:00Z" }],
+      simulacoes: [{ created_at: "2026-11-03T10:00:00Z", updated_at: "2026-11-03T10:00:00Z" }],
     });
     expect(marcos.map((m) => m.titulo)).toEqual(["Último acesso", "Criou uma simulação", "Compra aprovada", "Criou a conta"]);
   });

@@ -168,7 +168,7 @@ export function linhaDoTempo(dados: {
   usuario: Pick<UsuarioAdmin, "criadoEm" | "emailConfirmadoEm" | "ultimoAcesso">;
   eventos: EventoBase[];
   comprador: CompradorBase | null;
-  simulacoes: { nome: string; created_at: string; updated_at: string }[];
+  simulacoes: { created_at: string; updated_at: string }[];
 }): MarcoLinha[] {
   const marcos: MarcoLinha[] = [{ quando: dados.usuario.criadoEm, titulo: "Criou a conta", tipo: "conta" }];
   if (dados.usuario.emailConfirmadoEm) marcos.push({ quando: dados.usuario.emailConfirmadoEm, titulo: "Confirmou o e-mail", tipo: "conta" });
@@ -181,8 +181,9 @@ export function linhaDoTempo(dados: {
     marcos.push({ quando: dados.comprador.updated_at, titulo: rotuloEvento(dados.comprador.ultimo_evento), tipo: "hotmart", detalhe: "Último aviso da Hotmart (antes do histórico)" });
   }
   for (const s of dados.simulacoes) {
-    marcos.push({ quando: s.created_at, titulo: "Criou uma simulação", detalhe: s.nome, tipo: "simulacao" });
-    if (s.updated_at.slice(0, 16) !== s.created_at.slice(0, 16)) marcos.push({ quando: s.updated_at, titulo: "Alterou uma simulação", detalhe: s.nome, tipo: "simulacao" });
+    // Só a data: o conteúdo (e o nome, que costuma ser o do cliente) é do usuário.
+    marcos.push({ quando: s.created_at, titulo: "Criou uma simulação", tipo: "simulacao" });
+    if (s.updated_at.slice(0, 16) !== s.created_at.slice(0, 16)) marcos.push({ quando: s.updated_at, titulo: "Alterou uma simulação", tipo: "simulacao" });
   }
   return marcos.sort((a, b) => b.quando.localeCompare(a.quando));
 }
