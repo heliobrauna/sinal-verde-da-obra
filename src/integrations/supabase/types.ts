@@ -101,6 +101,37 @@ export type Database = {
         }
         Relationships: []
       }
+      eventos_hotmart: {
+        Row: {
+          criado_em: string
+          email: string
+          evento: string
+          id: string
+          nome: string | null
+          telefone: string | null
+          transacao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          email: string
+          evento: string
+          id?: string
+          nome?: string | null
+          telefone?: string | null
+          transacao?: string | null
+        }
+        Update: {
+          criado_em?: string
+          email?: string
+          evento?: string
+          id?: string
+          nome?: string | null
+          telefone?: string | null
+          transacao?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           ativo: boolean

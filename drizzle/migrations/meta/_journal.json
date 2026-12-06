@@ -15,6 +15,20 @@
       "when": 1795211461722,
       "tag": "0001_acesso_por_compra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796593286653,
+      "tag": "0002_eventos_hotmart",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796593299820,
+      "tag": "0003_simulacoes_so_do_dono",
+      "breakpoints": true
     }
   ]
 }
