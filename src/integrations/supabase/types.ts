@@ -24,6 +24,7 @@ export type Database = {
           ordem: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arquivo_url?: string
           created_at?: string
@@ -44,6 +45,31 @@ export type Database = {
         }
         Relationships: []
       }
+      compradores: {
+        Row: {
+          email: string
+          liberado: boolean
+          transacao: string | null
+          ultimo_evento: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          liberado: boolean
+          transacao?: string | null
+          ultimo_evento?: string | null
+          updated_at?: string
+        }
+        Update: {
+          email?: string
+          liberado?: boolean
+          transacao?: string | null
+          ultimo_evento?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       cub_referencia: {
         Row: {
           created_at: string
@@ -54,6 +80,7 @@ export type Database = {
           updated_at: string
           valor_m2: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estado: string
@@ -74,60 +101,6 @@ export type Database = {
         }
         Relationships: []
       }
-      compradores: {
-        Row: {
-          email: string
-          liberado: boolean
-          transacao: string | null
-          ultimo_evento: string | null
-          updated_at: string
-        }
-        Insert: {
-          email: string
-          liberado: boolean
-          transacao?: string | null
-          ultimo_evento?: string | null
-          updated_at?: string
-        }
-        Update: {
-          email?: string
-          liberado?: boolean
-          transacao?: string | null
-          ultimo_evento?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      eventos_hotmart: {
-        Row: {
-          criado_em: string
-          email: string
-          evento: string
-          id: string
-          nome: string | null
-          telefone: string | null
-          transacao: string | null
-        }
-        Insert: {
-          criado_em?: string
-          email: string
-          evento: string
-          id?: string
-          nome?: string | null
-          telefone?: string | null
-          transacao?: string | null
-        }
-        Update: {
-          criado_em?: string
-          email?: string
-          evento?: string
-          id?: string
-          nome?: string | null
-          telefone?: string | null
-          transacao?: string | null
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           ativo: boolean
@@ -137,6 +110,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -161,7 +135,7 @@ export type Database = {
           created_at: string
           credito_aprovado: number
           cub_valor_m2: number
-          custos_extras: Json
+          custos_extras: NonNullable<Json>
           estado: string
           id: string
           lucro_desejado: number | null
@@ -170,7 +144,7 @@ export type Database = {
           padrao_acabamento: string
           prazo_venda_meses: number | null
           renda_declarada: number
-          resultado: Json
+          resultado: NonNullable<Json>
           saldo_devedor_terreno: number | null
           taxa_juros_obra_mensal: number
           terreno_situacao: string
@@ -178,12 +152,13 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bdi_percentual?: number
           created_at?: string
           credito_aprovado: number
           cub_valor_m2: number
-          custos_extras?: Json
+          custos_extras?: NonNullable<Json>
           estado: string
           id?: string
           lucro_desejado?: number | null
@@ -192,7 +167,7 @@ export type Database = {
           padrao_acabamento: string
           prazo_venda_meses?: number | null
           renda_declarada: number
-          resultado?: Json
+          resultado?: NonNullable<Json>
           saldo_devedor_terreno?: number | null
           taxa_juros_obra_mensal?: number
           terreno_situacao: string
@@ -205,7 +180,7 @@ export type Database = {
           created_at?: string
           credito_aprovado?: number
           cub_valor_m2?: number
-          custos_extras?: Json
+          custos_extras?: NonNullable<Json>
           estado?: string
           id?: string
           lucro_desejado?: number | null
@@ -214,7 +189,7 @@ export type Database = {
           padrao_acabamento?: string
           prazo_venda_meses?: number | null
           renda_declarada?: number
-          resultado?: Json
+          resultado?: NonNullable<Json>
           saldo_devedor_terreno?: number | null
           taxa_juros_obra_mensal?: number
           terreno_situacao?: string
@@ -238,6 +213,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
