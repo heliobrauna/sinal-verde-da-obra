@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { montarPainel } from '@/lib/admin-painel'
 import { linhaDoTempo, montarUsuarios, type CompradorBase, type EventoBase, type LoginBase, type PerfilBase, type SimulacaoBase } from '@/lib/admin-usuarios'
 
 async function ensureAdmin(context: { supabase: any; userId: string }) {
@@ -52,13 +53,14 @@ async function dadosDoServidor(email?: string, userId?: string) {
   let eventos: EventoBase[] = []
   let logins: LoginBase[] = []
   let simulacoes: SimulacaoBase[] = []
+  let temCompras = false
   try {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     let c = supabaseAdmin.from('compradores').select('email, liberado, transacao, ultimo_evento, updated_at')
     if (email) c = c.eq('email', email.toLowerCase())
     const rc = await c
     if (rc.error) avisos.push('compras da Hotmart')
-    else compradores = rc.data
+    else { compradores = rc.data; temCompras = true }
     let e = supabaseAdmin.from('eventos_hotmart').select('email, evento, transacao, nome, telefone, criado_em').order('criado_em', { ascending: false }).limit(5000)
     if (email) e = e.eq('email', email.toLowerCase())
     const re = await e
@@ -78,7 +80,7 @@ async function dadosDoServidor(email?: string, userId?: string) {
   } catch {
     avisos.push('compras, histórico, dados do login e simulações (chave do servidor indisponível neste ambiente)')
   }
-  return { compradores, eventos, logins, simulacoes, parcial: avisos.length ? `Sem ${avisos.join(', ')}.` : null }
+  return { compradores, eventos, logins, simulacoes, temCompras, parcial: avisos.length ? `Sem ${avisos.join(', ')}.` : null }
 }
 
 async function dadosDoAdmin(context: ContextoAdmin, userId?: string) {
@@ -116,4 +118,13 @@ export const fichaUsuario = createServerFn({ method: 'GET' })
       linha: linhaDoTempo({ usuario, eventos: servidor.eventos, comprador, simulacoes: servidor.simulacoes }),
       parcial: servidor.parcial,
     }
+  })
+
+export const painelAdmin = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ensureAdmin(context)
+    const [admin, servidor] = await Promise.all([dadosDoAdmin(context), dadosDoServidor()])
+    const { usuarios, semConta } = montarUsuarios({ ...admin, ...servidor })
+    return { ...montarPainel({ usuarios, semConta, eventos: servidor.eventos, simulacoes: servidor.simulacoes, agora: Date.now(), temCompras: servidor.temCompras }), parcial: servidor.parcial }
   })
