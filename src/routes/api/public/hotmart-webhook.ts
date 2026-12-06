@@ -2,14 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { decidirAcesso, EVENTOS_BLOQUEIAM, EVENTOS_LIBERAM } from "@/lib/acesso";
 
-// Aviso da Hotmart (Webhook 2.0). Não grava nem registra o corpo do aviso, que traz dados pessoais.
+// Aviso da Hotmart (Webhook 2.0). Não grava o corpo do aviso, que traz dados pessoais: do comprador guarda só
+// e-mail, nome e telefone em eventos_hotmart (lida apenas pelo servidor), para o painel do administrador.
 // Segredos do servidor: HOTMART_HOTTOK (código de segurança da Hotmart) e HOTMART_PRODUTO_ID.
 
 const avisoSchema = z.object({
   event: z.string().max(80),
   data: z
     .object({
-      buyer: z.object({ email: z.string().trim().email().max(255) }).partial().optional(),
+      buyer: z
+        .object({ email: z.string().trim().email().max(255), name: z.string().max(200), checkout_phone: z.union([z.string().max(40), z.number()]), phone: z.union([z.string().max(40), z.number()]) })
+        .partial()
+        .optional(),
       purchase: z.object({ transaction: z.union([z.string().max(120), z.number()]) }).partial().optional(),
       product: z.object({ id: z.union([z.string().max(60), z.number()]) }).partial().optional(),
     })
@@ -48,10 +52,11 @@ export async function receberAviso(request: Request) {
   const evento = aviso.data.event;
   const produto = aviso.data.data?.product?.id;
   if (produto === undefined || String(produto).trim() !== produtoEsperado) return resposta("ok");
-  if (!EVENTOS_LIBERAM.has(evento) && !EVENTOS_BLOQUEIAM.has(evento)) return resposta("ok");
 
-  const email = aviso.data.data?.buyer?.email?.toLowerCase();
-  if (!email) return resposta("Bad Request", 400);
+  const comprador = aviso.data.data?.buyer;
+  const email = comprador?.email?.toLowerCase();
+  const acessoMuda = EVENTOS_LIBERAM.has(evento) || EVENTOS_BLOQUEIAM.has(evento);
+  if (!email) return acessoMuda ? resposta("Bad Request", 400) : resposta("ok");
   const bruto = aviso.data.data?.purchase?.transaction;
   const transacao = bruto === undefined ? null : String(bruto);
 
@@ -60,6 +65,16 @@ export async function receberAviso(request: Request) {
     console.error(`hotmart-webhook: falha ao ${onde}`, codigo);
     return resposta("Erro", 500);
   };
+
+  // Histórico de todos os avisos do produto, inclusive os que não mudam o acesso. Uma falha aqui não
+  // segura a liberação: o acesso é o que importa para o comprador.
+  const telefone = comprador?.checkout_phone ?? comprador?.phone;
+  const { error: erroEvento } = await supabaseAdmin.from("eventos_hotmart").upsert(
+    { email, evento, transacao, nome: comprador?.name?.trim() || null, telefone: telefone === undefined ? null : String(telefone).trim() || null },
+    { onConflict: "email,evento,transacao", ignoreDuplicates: true },
+  );
+  if (erroEvento) console.error("hotmart-webhook: falha ao registrar evento", erroEvento.code);
+  if (!acessoMuda) return resposta("ok");
 
   const { data: atual, error: erroLeitura } = await supabaseAdmin.from("compradores").select("liberado, transacao").eq("email", email).maybeSingle();
   if (erroLeitura) return falha("ler comprador", erroLeitura.code);

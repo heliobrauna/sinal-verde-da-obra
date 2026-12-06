@@ -19,13 +19,13 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedPreAnaliseRouteImport } from './routes/_authenticated/pre-analise'
 import { Route as PropostaTokenRouteImport } from './routes/proposta.$token'
-import { Route as AuthenticatedAdminAdminRouteImport } from './routes/_authenticated/_admin/admin'
 import { Route as AuthenticatedSimulacaoIdRouteImport } from './routes/_authenticated/simulacao.$id'
 import { Route as AuthenticatedSimulacaoNovaRouteImport } from './routes/_authenticated/simulacao.nova'
 import { Route as ApiPublicHotmartWebhookRouteImport } from './routes/api/public/hotmart-webhook'
-import { Route as AuthenticatedAdminAdminBonusRouteImport } from './routes/_authenticated/_admin/admin.bonus'
+import { Route as AuthenticatedAdminAdminIndexRouteImport } from './routes/_authenticated/_admin/admin.index'
+import { Route as AuthenticatedAdminAdminCompradoresRouteImport } from './routes/_authenticated/_admin/admin.compradores'
 import { Route as AuthenticatedAdminAdminCubRouteImport } from './routes/_authenticated/_admin/admin.cub'
-import { Route as AuthenticatedAdminAdminUsuariosRouteImport } from './routes/_authenticated/_admin/admin.usuarios'
+import { Route as AuthenticatedAdminAdminUsuariosIndexRouteImport } from './routes/_authenticated/_admin/admin.usuarios.index'
 import { Route as AuthenticatedAdminAdminUsuariosIdRouteImport } from './routes/_authenticated/_admin/admin.usuarios.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -76,11 +76,6 @@ const PropostaTokenRoute = PropostaTokenRouteImport.update({
   path: '/proposta/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminAdminRoute = AuthenticatedAdminAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedAdminRouteRoute,
-} as any)
 const AuthenticatedSimulacaoIdRoute =
   AuthenticatedSimulacaoIdRouteImport.update({
     id: '/simulacao/$id',
@@ -98,29 +93,35 @@ const ApiPublicHotmartWebhookRoute = ApiPublicHotmartWebhookRouteImport.update({
   path: '/api/public/hotmart-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminAdminBonusRoute =
-  AuthenticatedAdminAdminBonusRouteImport.update({
-    id: '/bonus',
-    path: '/bonus',
-    getParentRoute: () => AuthenticatedAdminAdminRoute,
+const AuthenticatedAdminAdminIndexRoute =
+  AuthenticatedAdminAdminIndexRouteImport.update({
+    id: '/admin/',
+    path: '/admin/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAdminCompradoresRoute =
+  AuthenticatedAdminAdminCompradoresRouteImport.update({
+    id: '/admin/compradores',
+    path: '/admin/compradores',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminAdminCubRoute =
   AuthenticatedAdminAdminCubRouteImport.update({
-    id: '/cub',
-    path: '/cub',
-    getParentRoute: () => AuthenticatedAdminAdminRoute,
+    id: '/admin/cub',
+    path: '/admin/cub',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminAdminUsuariosRoute =
-  AuthenticatedAdminAdminUsuariosRouteImport.update({
-    id: '/usuarios',
-    path: '/usuarios',
-    getParentRoute: () => AuthenticatedAdminAdminRoute,
+const AuthenticatedAdminAdminUsuariosIndexRoute =
+  AuthenticatedAdminAdminUsuariosIndexRouteImport.update({
+    id: '/admin/usuarios/',
+    path: '/admin/usuarios/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminAdminUsuariosIdRoute =
   AuthenticatedAdminAdminUsuariosIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedAdminAdminUsuariosRoute,
+    id: '/admin/usuarios/$id',
+    path: '/admin/usuarios/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -132,14 +133,14 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/pre-analise': typeof AuthenticatedPreAnaliseRoute
   '/proposta/$token': typeof PropostaTokenRoute
-  '/admin': typeof AuthenticatedAdminAdminRouteWithChildren
   '/simulacao/$id': typeof AuthenticatedSimulacaoIdRoute
   '/simulacao/nova': typeof AuthenticatedSimulacaoNovaRoute
   '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
-  '/admin/bonus': typeof AuthenticatedAdminAdminBonusRoute
+  '/admin/compradores': typeof AuthenticatedAdminAdminCompradoresRoute
   '/admin/cub': typeof AuthenticatedAdminAdminCubRoute
-  '/admin/usuarios': typeof AuthenticatedAdminAdminUsuariosRouteWithChildren
+  '/admin/': typeof AuthenticatedAdminAdminIndexRoute
   '/admin/usuarios/$id': typeof AuthenticatedAdminAdminUsuariosIdRoute
+  '/admin/usuarios/': typeof AuthenticatedAdminAdminUsuariosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -150,14 +151,14 @@ export interface FileRoutesByTo {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/pre-analise': typeof AuthenticatedPreAnaliseRoute
   '/proposta/$token': typeof PropostaTokenRoute
-  '/admin': typeof AuthenticatedAdminAdminRouteWithChildren
   '/simulacao/$id': typeof AuthenticatedSimulacaoIdRoute
   '/simulacao/nova': typeof AuthenticatedSimulacaoNovaRoute
   '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
-  '/admin/bonus': typeof AuthenticatedAdminAdminBonusRoute
+  '/admin/compradores': typeof AuthenticatedAdminAdminCompradoresRoute
   '/admin/cub': typeof AuthenticatedAdminAdminCubRoute
-  '/admin/usuarios': typeof AuthenticatedAdminAdminUsuariosRouteWithChildren
+  '/admin': typeof AuthenticatedAdminAdminIndexRoute
   '/admin/usuarios/$id': typeof AuthenticatedAdminAdminUsuariosIdRoute
+  '/admin/usuarios': typeof AuthenticatedAdminAdminUsuariosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -171,14 +172,14 @@ export interface FileRoutesById {
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/pre-analise': typeof AuthenticatedPreAnaliseRoute
   '/proposta/$token': typeof PropostaTokenRoute
-  '/_authenticated/_admin/admin': typeof AuthenticatedAdminAdminRouteWithChildren
   '/_authenticated/simulacao/$id': typeof AuthenticatedSimulacaoIdRoute
   '/_authenticated/simulacao/nova': typeof AuthenticatedSimulacaoNovaRoute
   '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
-  '/_authenticated/_admin/admin/bonus': typeof AuthenticatedAdminAdminBonusRoute
+  '/_authenticated/_admin/admin/compradores': typeof AuthenticatedAdminAdminCompradoresRoute
   '/_authenticated/_admin/admin/cub': typeof AuthenticatedAdminAdminCubRoute
-  '/_authenticated/_admin/admin/usuarios': typeof AuthenticatedAdminAdminUsuariosRouteWithChildren
+  '/_authenticated/_admin/admin/': typeof AuthenticatedAdminAdminIndexRoute
   '/_authenticated/_admin/admin/usuarios/$id': typeof AuthenticatedAdminAdminUsuariosIdRoute
+  '/_authenticated/_admin/admin/usuarios/': typeof AuthenticatedAdminAdminUsuariosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,14 +192,14 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/pre-analise'
     | '/proposta/$token'
-    | '/admin'
     | '/simulacao/$id'
     | '/simulacao/nova'
     | '/api/public/hotmart-webhook'
-    | '/admin/bonus'
+    | '/admin/compradores'
     | '/admin/cub'
-    | '/admin/usuarios'
+    | '/admin/'
     | '/admin/usuarios/$id'
+    | '/admin/usuarios/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -209,14 +210,14 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/pre-analise'
     | '/proposta/$token'
-    | '/admin'
     | '/simulacao/$id'
     | '/simulacao/nova'
     | '/api/public/hotmart-webhook'
-    | '/admin/bonus'
+    | '/admin/compradores'
     | '/admin/cub'
-    | '/admin/usuarios'
+    | '/admin'
     | '/admin/usuarios/$id'
+    | '/admin/usuarios'
   id:
     | '__root__'
     | '/'
@@ -229,14 +230,14 @@ export interface FileRouteTypes {
     | '/_authenticated/perfil'
     | '/_authenticated/pre-analise'
     | '/proposta/$token'
-    | '/_authenticated/_admin/admin'
     | '/_authenticated/simulacao/$id'
     | '/_authenticated/simulacao/nova'
     | '/api/public/hotmart-webhook'
-    | '/_authenticated/_admin/admin/bonus'
+    | '/_authenticated/_admin/admin/compradores'
     | '/_authenticated/_admin/admin/cub'
-    | '/_authenticated/_admin/admin/usuarios'
+    | '/_authenticated/_admin/admin/'
     | '/_authenticated/_admin/admin/usuarios/$id'
+    | '/_authenticated/_admin/admin/usuarios/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -320,13 +321,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropostaTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_admin/admin': {
-      id: '/_authenticated/_admin/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminAdminRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
     '/_authenticated/simulacao/$id': {
       id: '/_authenticated/simulacao/$id'
       path: '/simulacao/$id'
@@ -348,78 +342,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHotmartWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_admin/admin/bonus': {
-      id: '/_authenticated/_admin/admin/bonus'
-      path: '/bonus'
-      fullPath: '/admin/bonus'
-      preLoaderRoute: typeof AuthenticatedAdminAdminBonusRouteImport
-      parentRoute: typeof AuthenticatedAdminAdminRoute
+    '/_authenticated/_admin/admin/': {
+      id: '/_authenticated/_admin/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/_admin/admin/compradores': {
+      id: '/_authenticated/_admin/admin/compradores'
+      path: '/admin/compradores'
+      fullPath: '/admin/compradores'
+      preLoaderRoute: typeof AuthenticatedAdminAdminCompradoresRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/_admin/admin/cub': {
       id: '/_authenticated/_admin/admin/cub'
-      path: '/cub'
+      path: '/admin/cub'
       fullPath: '/admin/cub'
       preLoaderRoute: typeof AuthenticatedAdminAdminCubRouteImport
-      parentRoute: typeof AuthenticatedAdminAdminRoute
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/_admin/admin/usuarios': {
-      id: '/_authenticated/_admin/admin/usuarios'
-      path: '/usuarios'
-      fullPath: '/admin/usuarios'
-      preLoaderRoute: typeof AuthenticatedAdminAdminUsuariosRouteImport
-      parentRoute: typeof AuthenticatedAdminAdminRoute
+    '/_authenticated/_admin/admin/usuarios/': {
+      id: '/_authenticated/_admin/admin/usuarios/'
+      path: '/admin/usuarios'
+      fullPath: '/admin/usuarios/'
+      preLoaderRoute: typeof AuthenticatedAdminAdminUsuariosIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/_admin/admin/usuarios/$id': {
       id: '/_authenticated/_admin/admin/usuarios/$id'
-      path: '/$id'
+      path: '/admin/usuarios/$id'
       fullPath: '/admin/usuarios/$id'
       preLoaderRoute: typeof AuthenticatedAdminAdminUsuariosIdRouteImport
-      parentRoute: typeof AuthenticatedAdminAdminUsuariosRoute
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
   }
 }
 
-interface AuthenticatedAdminAdminUsuariosRouteChildren {
-  AuthenticatedAdminAdminUsuariosIdRoute: typeof AuthenticatedAdminAdminUsuariosIdRoute
-}
-
-const AuthenticatedAdminAdminUsuariosRouteChildren: AuthenticatedAdminAdminUsuariosRouteChildren =
-  {
-    AuthenticatedAdminAdminUsuariosIdRoute:
-      AuthenticatedAdminAdminUsuariosIdRoute,
-  }
-
-const AuthenticatedAdminAdminUsuariosRouteWithChildren =
-  AuthenticatedAdminAdminUsuariosRoute._addFileChildren(
-    AuthenticatedAdminAdminUsuariosRouteChildren,
-  )
-
-interface AuthenticatedAdminAdminRouteChildren {
-  AuthenticatedAdminAdminBonusRoute: typeof AuthenticatedAdminAdminBonusRoute
-  AuthenticatedAdminAdminCubRoute: typeof AuthenticatedAdminAdminCubRoute
-  AuthenticatedAdminAdminUsuariosRoute: typeof AuthenticatedAdminAdminUsuariosRouteWithChildren
-}
-
-const AuthenticatedAdminAdminRouteChildren: AuthenticatedAdminAdminRouteChildren =
-  {
-    AuthenticatedAdminAdminBonusRoute: AuthenticatedAdminAdminBonusRoute,
-    AuthenticatedAdminAdminCubRoute: AuthenticatedAdminAdminCubRoute,
-    AuthenticatedAdminAdminUsuariosRoute:
-      AuthenticatedAdminAdminUsuariosRouteWithChildren,
-  }
-
-const AuthenticatedAdminAdminRouteWithChildren =
-  AuthenticatedAdminAdminRoute._addFileChildren(
-    AuthenticatedAdminAdminRouteChildren,
-  )
-
 interface AuthenticatedAdminRouteRouteChildren {
-  AuthenticatedAdminAdminRoute: typeof AuthenticatedAdminAdminRouteWithChildren
+  AuthenticatedAdminAdminCompradoresRoute: typeof AuthenticatedAdminAdminCompradoresRoute
+  AuthenticatedAdminAdminCubRoute: typeof AuthenticatedAdminAdminCubRoute
+  AuthenticatedAdminAdminIndexRoute: typeof AuthenticatedAdminAdminIndexRoute
+  AuthenticatedAdminAdminUsuariosIdRoute: typeof AuthenticatedAdminAdminUsuariosIdRoute
+  AuthenticatedAdminAdminUsuariosIndexRoute: typeof AuthenticatedAdminAdminUsuariosIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
-    AuthenticatedAdminAdminRoute: AuthenticatedAdminAdminRouteWithChildren,
+    AuthenticatedAdminAdminCompradoresRoute:
+      AuthenticatedAdminAdminCompradoresRoute,
+    AuthenticatedAdminAdminCubRoute: AuthenticatedAdminAdminCubRoute,
+    AuthenticatedAdminAdminIndexRoute: AuthenticatedAdminAdminIndexRoute,
+    AuthenticatedAdminAdminUsuariosIdRoute:
+      AuthenticatedAdminAdminUsuariosIdRoute,
+    AuthenticatedAdminAdminUsuariosIndexRoute:
+      AuthenticatedAdminAdminUsuariosIndexRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =

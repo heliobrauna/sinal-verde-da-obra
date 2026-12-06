@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { BarChart3, Calculator, Gift, LogOut, MessageCircle, Settings, ShieldCheck, UserRound, Users, Ruler, Wallet } from 'lucide-react'
+import { BarChart3, Calculator, Gift, LogOut, MessageCircle, ShieldCheck, ShoppingCart, UserRound, Users, Ruler, Wallet } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { SUPORTE_WHATSAPP } from '@/lib/suporte'
 
 const main = [{to:'/dashboard', label:'Simulações', icon:BarChart3},{to:'/pre-analise',label:'Quanto cabe',icon:Wallet},{to:'/simulacao/nova',label:'Nova simulação',icon:Calculator},{to:'/bonus',label:'Bônus',icon:Gift},{to:'/perfil',label:'Perfil',icon:UserRound}] as const
-const admin = [{to:'/admin',label:'Visão geral',icon:ShieldCheck},{to:'/admin/usuarios',label:'Usuários',icon:Users},{to:'/admin/cub',label:'CUB regional',icon:Ruler},{to:'/admin/bonus',label:'Materiais',icon:Settings}] as const
+const admin = [{to:'/admin',label:'Visão geral',icon:ShieldCheck},{to:'/admin/usuarios',label:'Usuários',icon:Users},{to:'/admin/cub',label:'CUB regional',icon:Ruler},{to:'/admin/compradores',label:'Compradores',icon:ShoppingCart}] as const
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({select:s=>s.location.pathname}); const navigate=useNavigate();
   const [isAdmin,setAdmin]=useState(false)

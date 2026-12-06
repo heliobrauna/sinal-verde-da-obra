@@ -229,6 +229,10 @@ function Result() {
   const { visao } = Route.useSearch();
   const nav = useNavigate();
   const [item, setItem] = useState<Tables<"simulacoes"> | null>(null);
+  const [meuId, setMeuId] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setMeuId(data.user?.id ?? null));
+  }, []);
   useEffect(() => {
     supabase
       .from("simulacoes")
@@ -248,6 +252,8 @@ function Result() {
       </AppShell>
     );
   const r = item.resultado as unknown as R;
+  // Admin abrindo a simulação de outro usuário (pela ficha do usuário): só leitura.
+  const deOutro = meuId !== null && item.user_id !== meuId;
   const vender = item.objetivo === "vender";
   const areaMin = r.areaViavelMinima ?? r.areaViavel;
   const areaMax = r.areaViavelMaxima ?? r.areaViavel;
@@ -318,11 +324,21 @@ function Result() {
     <AppShell>
       <div className="flex justify-between print:hidden">
         <Button asChild variant="ghost">
-          <Link to="/dashboard">
-            <ArrowLeft />
-            Voltar
-          </Link>
+          {deOutro ? (
+            <Link to="/admin/usuarios/$id" params={{ id: item.user_id }}>
+              <ArrowLeft />
+              Ficha do usuário
+            </Link>
+          ) : (
+            <Link to="/dashboard">
+              <ArrowLeft />
+              Voltar
+            </Link>
+          )}
         </Button>
+        {deOutro ? (
+          <span className="self-center rounded-md border border-secondary/30 bg-secondary/10 px-2.5 py-1 text-xs font-semibold text-secondary">Visualização do administrador · só leitura</span>
+        ) : (
         <div className="flex items-center gap-2"><Button asChild variant="outline"><Link to="/simulacao/nova" search={{ editar: id }}><Pencil className="size-4" />Editar</Link></Button><AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="ghost" className="text-destructive">
@@ -348,6 +364,7 @@ function Result() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog></div>
+        )}
       </div>
       {(!vender || investidor) && (
         <div className="mt-5 inline-flex rounded-lg border p-1 print:hidden" role="tablist" aria-label="Visão do resultado">
@@ -358,16 +375,25 @@ function Result() {
       )}
       {verContrato ? (
         <div className="mt-6">
-          <ContratoAba item={item} onSalvo={setItem} />
+          {deOutro ? (
+            <p className="rounded-lg border p-5 text-sm text-muted-foreground">
+              {(item.resultado as { contrato?: { aprovadoEm?: string } } | null)?.contrato?.aprovadoEm
+                ? `Contrato gerado pelo usuário em ${new Date((item.resultado as { contrato: { aprovadoEm: string } }).contrato.aprovadoEm).toLocaleDateString("pt-BR")}.`
+                : "O usuário ainda não gerou o contrato desta simulação."}{" "}
+              A minuta usa os dados do construtor que ficam no perfil dele, por isso só aparece na conta do próprio usuário.
+            </p>
+          ) : (
+            <ContratoAba item={item} onSalvo={setItem} />
+          )}
         </div>
       ) : verInvestidor ? (
         <div className="mt-6">
-          {dadosInvestidor && <LinkParaCliente id={id} nome={item.nome} investidor />}
+          {dadosInvestidor && !deOutro && <LinkParaCliente id={id} nome={item.nome} investidor />}
           {dadosInvestidor ? <RelatorioInvestidor data={dadosInvestidor} /> : <p className="rounded-lg border p-5 text-sm text-muted-foreground">Esta simulação foi salva com uma versão anterior do cálculo. Abra em <strong>Editar</strong>, informe o preço de venda esperado e salve de novo para gerar o relatório do investidor.</p>}
         </div>
       ) : verCliente ? (
         <div className="mt-6">
-          {dadosProposta && <LinkParaCliente id={id} nome={item.nome} />}
+          {dadosProposta && !deOutro && <LinkParaCliente id={id} nome={item.nome} />}
           {dadosProposta ? <PropostaCliente data={dadosProposta} /> : <p className="rounded-lg border p-5 text-sm text-muted-foreground">Esta simulação foi salva com uma versão anterior do cálculo. Abra em <strong>Editar</strong> e salve de novo para gerar a proposta ao cliente.</p>}
         </div>
       ) : (<>
