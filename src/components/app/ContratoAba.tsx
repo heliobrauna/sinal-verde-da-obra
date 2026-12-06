@@ -65,7 +65,7 @@ export function ContratoAba({ item, onSalvo }: { item: Tables<"simulacoes">; onS
     if (!dados.imovel.endereco.trim() || !dados.imovel.municipio.trim()) return setErro("Informe o endereço e o município do lote.");
     setSalvando(true);
     const contratoSalvo: DadosContrato = { ...dados, aprovadoEm: dados.aprovadoEm || new Date().toISOString() };
-    const resultado = { ...(item.resultado as Record<string, unknown>), contrato: contratoSalvo } as unknown as Json;
+    const resultado = { ...(item.resultado as Record<string, unknown>), contrato: contratoSalvo } as unknown as { [chave: string]: Json };
     const [{ error }, perfil] = await Promise.all([
       supabase.from("simulacoes").update({ resultado }).eq("id", item.id),
       supabase.auth.updateUser({ data: { razaoSocial: construtor.nome.trim(), documento: construtor.documento.trim(), endereco: construtor.endereco.trim(), registro: construtor.registro.trim() } }),

@@ -16,3 +16,4 @@ CREATE INDEX IF NOT EXISTS eventos_hotmart_email ON public.eventos_hotmart (emai
 
 ALTER TABLE public.eventos_hotmart ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.eventos_hotmart FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.eventos_hotmart TO service_role;
